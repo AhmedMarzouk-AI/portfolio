@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Arabic Dialect ID — project report · Ahmed Marzouk</title>
+<meta name="description" content="A country-level Arabic dialect classifier for five dialects, evaluated on 29,249 held-out tweets: 86.6% accuracy, 0.836 macro F1, calibrated confidence, and an honest account of where it fails." />
+<meta name="theme-color" content="#0A0B0D" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A0B0D'/%3E%3Ctext x='32' y='44' font-family='Helvetica,Arial' font-size='30' font-weight='900' fill='%23B8F36A' text-anchor='middle'%3EAM%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../../styles.css" />
+<style>
+  .rp-hero { padding-top: 132px; padding-bottom: 24px; }
+  .rp-hero h1 { font-size: clamp(40px, 6vw, 76px); line-height: 0.98; letter-spacing: -0.035em; margin: 0 0 16px; }
+  .rp-lede { max-width: 720px; color: var(--muted); font-size: 17px; line-height: 1.62; }
+  .rp-lede strong { color: var(--text); font-weight: 600; }
+
+  .rp-note {
+    margin: 32px 0 0; padding: 18px 20px; max-width: 720px;
+    background: var(--card); border: 1px solid var(--line-strong);
+    border-left: 3px solid var(--accent); border-radius: 14px;
+    font-size: 14.5px; color: var(--muted); line-height: 1.6;
+  }
+  .rp-note b { color: var(--text); }
+  .rp-note a { color: var(--accent); }
+
+  .rp-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 40px 0 0; }
+  .rp-stats .stat-card { padding: 20px 18px 18px; }
+  .rp-stats .stat-card:nth-child(1) { --s: var(--accent); }
+  .rp-stats .stat-card:nth-child(2) { --s: #63B3FF; }
+  .rp-stats .stat-card:nth-child(3) { --s: #F5C84C; }
+  .rp-stats .stat-card:nth-child(4) { --s: #B58BFF; }
+  html.light .rp-stats .stat-card:nth-child(2) { --s: #1667B8; }
+  html.light .rp-stats .stat-card:nth-child(3) { --s: #8A6100; }
+  html.light .rp-stats .stat-card:nth-child(4) { --s: #6535B8; }
+
+  .rp-prose { max-width: 760px; }
+  .rp-prose p { color: var(--muted); font-size: 15.5px; line-height: 1.68; margin: 0 0 14px; }
+  .rp-prose p strong { color: var(--text); font-weight: 600; }
+  .rp-prose h3 {
+    font-size: 19px; letter-spacing: -0.015em; margin: 34px 0 10px;
+  }
+  .rp-prose h3:first-child { margin-top: 0; }
+  .rp-prose ul { margin: 0 0 16px; padding-left: 20px; color: var(--muted); font-size: 15px; line-height: 1.65; }
+  .rp-prose li { margin-bottom: 7px; }
+  .rp-prose li strong { color: var(--text); font-weight: 600; }
+
+  .rp-table-wrap { overflow-x: auto; margin: 18px 0 8px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+  table.rp { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12.5px; }
+  table.rp th, table.rp td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  table.rp th { color: var(--muted-2); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; font-size: 10.5px; }
+  table.rp td { color: var(--text); }
+  table.rp tr:last-child td { border-bottom: 0; }
+  table.rp td.hi { color: var(--accent); font-weight: 700; }
+  table.rp td.dim { color: var(--muted); }
+  table.rp tr.best td { background: var(--accent-dim); }
+  table.rp.spec th { width: 152px; vertical-align: top; padding-top: 12px; }
+  table.rp.spec td { white-space: normal; line-height: 1.55; min-width: 320px; }
+  .rp-cap { font-size: 12.5px; color: var(--muted-2); margin: 0 0 26px; }
+
+  .rp-code {
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.7;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px 18px; color: var(--muted); overflow-x: auto; margin: 0 0 22px;
+  }
+  .rp-code b { color: var(--accent); font-weight: 500; }
+  .rp-code .rp-cmt { color: var(--muted-2); }
+
+  #method, #results, #fails, #limits { padding-top: 68px; padding-bottom: 68px; }
+
+  .rp-back { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .rp-back:hover { color: var(--accent); }
+
+  @media (max-width: 860px) {
+    .rp-stats { grid-template-columns: 1fr 1fr; }
+    .rp-hero { padding-top: 116px; }
+    .section { padding: 64px 20px; }
+  table.rp.spec th { width: 110px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg" aria-hidden="true"></div>
+
+<header class="pillbar" id="top">
+  <a class="brand" href="../../index.html">
+    <span class="brand-avatar"><img src="../../avatar.png" alt="" /></span>
+    <span class="brand-text">
+      <strong>AHMED MARZOUK</strong>
+      <small><i class="dot"></i>PROJECT REPORT</small>
+    </span>
+  </a>
+
+  <nav class="nav" aria-label="Report sections">
+    <a href="#method">Method</a>
+    <a href="#results">Results</a>
+    <a href="#fails">Where it fails</a>
+    <a href="#limits">Limits</a>
+  </nav>
+
+  <div class="pillbar-actions">
+    <a class="ghlink" href="../../index.html">PORTFOLIO <span aria-hidden="true">↗</span></a>
+    <button class="themebtn" id="theme-toggle" type="button" aria-label="Switch theme">
+      <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.2M12 19.4v2.2M2.4 12h2.2M19.4 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
+      <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20.5 14.2A8.6 8.6 0 1 1 9.8 3.5a6.9 6.9 0 0 0 10.7 10.7Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+
+<section class="section rp-hero" id="top-sec">
+  <p class="sec-label"><b>REPORT</b><span>/</span>ARABIC NLP</p>
+  <h1>Arabic Dialect ID</h1>
+  <p class="rp-lede">
+    Given an Arabic tweet, name the country whose dialect it is written in: <strong>Egypt, Lebanon, Libya, Morocco or Sudan</strong>.
+    The model returns a calibrated confidence rather than a bare label, and the project is built around the confusion
+    matrix: which dialects it mixes up, on what text, and why.
+  </p>
+
+  <div class="rp-stats">
+    <div class="stat-card">
+      <p class="stat-num">86.6<span>%</span></p>
+      <p class="stat-title">Test accuracy</p>
+      <p class="stat-sub">29,249 held-out tweets</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-num">0.836</p>
+      <p class="stat-title">Macro F1</p>
+      <p class="stat-sub">Five classes, imbalanced</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-num">0.019</p>
+      <p class="stat-title">Calibration error</p>
+      <p class="stat-sub">Down from 0.136</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-num">1<span>core</span></p>
+      <p class="stat-title">Where it trains</p>
+      <p class="stat-sub">1 GB RAM, about 10 s</p>
+    </div>
+  </div>
+
+  <div class="rp-note">
+    <b>The code is private.</b> The repository is closed because the work was being copied without attribution.
+    This page carries the full method, every result and the failure analysis, so the work can be judged without the source.
+    Access to the code is available by agreement: <a href="mailto:ahmedgoucodj@gmail.com">ahmedgoucodj@gmail.com</a>.
+  </div>
+</section>
+
+<section class="section" id="method">
+  <div class="section-head">
+    <p class="sec-label"><b>01</b><span>/</span>METHOD</p>
+    <h2>What the model is</h2>
+    <p class="sec-sub">A linear model over sparse n-grams, chosen because the machine has one CPU core and 1 GB of RAM.</p>
+  </div>
+
+  <div class="rp-prose">
+    <div class="rp-table-wrap">
+      <table class="rp spec">
+        <tbody>
+          <tr><th>Features</th><td>TF-IDF over word 1–2 grams (200k max) concatenated with character 2–5 grams inside word boundaries (300k max) &middot; 338,525 features, 20.1M non-zeros</td></tr>
+          <tr><th>Classifier</th><td>LinearSVC, C = 1.0, balanced class weights</td></tr>
+          <tr><th>Confidence</th><td>Per-class Platt scaling on the validation margins, then one temperature fitted on the validation probabilities (T = 0.571)</td></tr>
+          <tr><th>Trained on</th><td>102,371 tweets</td></tr>
+          <tr><th>Calibrated on</th><td>14,625 tweets</td></tr>
+          <tr><th>Evaluated on</th><td>29,249 tweets, touched once</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Why character n-grams</h3>
+    <p>
+      Arabic dialects differ mostly in morphology. Egyptian marks itself with <strong>ده</strong>, <strong>دول</strong>,
+      <strong>علشان</strong>, <strong>كام</strong>; Levantine with <strong>شو</strong> and <strong>هيدا</strong>; Libyan with
+      <strong>شن</strong> and <strong>هكي</strong>; Moroccan with <strong>واش</strong> and <strong>ديال</strong>; Sudanese with
+      <strong>ياخ</strong> and <strong>زول</strong>. Character n-grams pick up those clitics and suffixes without a morphological
+      analyser, and a linear model over 20 million sparse features trains in about ten seconds on one core.
+    </p>
+    <p>
+      A fine-tuned MARBERT would very likely score higher: published MADAR and NADI numbers sit several points above this.
+      It is not here because a 163M-parameter model does not train on 1 CPU and 1 GB of RAM. That trade is stated, not hidden.
+    </p>
+
+    <h3>Data</h3>
+    <p>
+      Source: <strong>amgadhasan/arabic_tweets_dialects</strong> on Hugging Face, 147,725 Arabic tweets with a country-level
+      label, MIT licence. Kept tweets with at least 30% Arabic characters and at least two tokens after normalisation, and
+      removed exact duplicates on the normalised text, leaving <strong>146,245</strong>. A 70/10/20 split stratified by label
+      with seed 42 gives 102,371 train, 14,625 validation and 29,249 test. The splits are fixed in the repository, so the
+      numbers reproduce without re-downloading anything.
+    </p>
+    <p>
+      The original plan asked for the MADAR 25-city corpus, which would have allowed city-level labels and an
+      Alexandria-versus-Cairo comparison. MADAR is released only through a research licence form, so it could not be fetched
+      or redistributed here. This project therefore runs at country level on tweets: short, noisy, full of MSA quotations,
+      and labelled by where an account tweets rather than by a controlled translation task.
+    </p>
+  </div>
+</section>
+
+<section class="section" id="results">
+  <div class="section-head">
+    <p class="sec-label"><b>02</b><span>/</span>RESULTS</p>
+    <h2>What it scores</h2>
+    <p class="sec-sub">Every number here comes from the repository's metrics file, produced by its experiment script on the split above.</p>
+  </div>
+
+  <div class="rp-prose">
+    <h3>Model comparison</h3>
+    <p>Seven configurations trained on the training split and selected on validation. The last row is the configuration that shipped.</p>
+  </div>
+
+  <div class="rp-table-wrap">
+    <table class="rp">
+      <thead><tr><th>Model</th><th>Features</th><th>Normalisation</th><th>Val macro F1</th><th>Test macro F1</th><th>Test accuracy</th></tr></thead>
+      <tbody>
+        <tr><td>ComplementNB</td><td>char 2–5</td><td>light</td><td>0.7959</td><td>0.7984</td><td>0.8382</td></tr>
+        <tr><td>LinearSVC</td><td>word 1–2</td><td>light</td><td>0.8060</td><td>0.8038</td><td>0.8387</td></tr>
+        <tr><td>LinearSVC</td><td>char 2–5</td><td>light</td><td>0.8335</td><td>0.8270</td><td>0.8575</td></tr>
+        <tr><td>LinearSVC</td><td>word + char</td><td>light</td><td>0.8399</td><td>0.8322</td><td>0.8618</td></tr>
+        <tr><td>LogisticRegression</td><td>word + char</td><td>light</td><td>0.8434</td><td>0.8381</td><td>0.8658</td></tr>
+        <tr class="best"><td>LinearSVC</td><td>word + char</td><td>raw</td><td class="hi">0.8483</td><td class="hi">0.8400</td><td class="hi">0.8679</td></tr>
+        <tr><td>LinearSVC</td><td>word + char</td><td>stripped</td><td>0.8353</td><td>0.8280</td><td>0.8587</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="rp-cap">Two things worth reading off it: character n-grams carry the task (words alone reach 0.80 macro F1; adding them is worth 3.4 points on validation), and heavier normalisation hurts (stripping hashtags, Latin script and digits loses 1.3 points, because Arabizi and hashtag words carry dialect signal).</p>
+
+  <div class="rp-prose">
+    <p>
+      The deployed model is that configuration refit on train and calibrated on validation. It scores
+      <strong>0.8362 macro F1 and 86.55% accuracy</strong> on test, slightly below the 0.8400 in the table because it decides on
+      calibrated probabilities rather than raw margins, and per-class Platt scaling can change the answer on close calls.
+      The lower number is the one reported, because it is the model that actually runs.
+    </p>
+
+    <h3>Per class</h3>
+  </div>
+
+  <div class="rp-table-wrap">
+    <table class="rp">
+      <thead><tr><th>Dialect</th><th>Precision</th><th>Recall</th><th>F1</th><th>Support</th></tr></thead>
+      <tbody>
+        <tr><td>Egypt</td><td>0.870</td><td>0.944</td><td class="hi">0.905</td><td>11,410</td></tr>
+        <tr><td>Lebanon</td><td>0.894</td><td>0.876</td><td>0.885</td><td>5,472</td></tr>
+        <tr><td>Libya</td><td>0.838</td><td>0.857</td><td>0.847</td><td>7,255</td></tr>
+        <tr><td>Morocco</td><td>0.892</td><td class="dim">0.724</td><td>0.799</td><td>2,280</td></tr>
+        <tr><td>Sudan</td><td>0.842</td><td class="dim">0.667</td><td>0.744</td><td>2,832</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="rp-cap">Egypt is both the easiest class and the majority class, at 39% of the corpus. Sudan and Morocco are the hard ones: the two smallest classes, and the two whose everyday written Arabic overlaps most with their neighbours. Moroccan recall of 0.72 means roughly one Moroccan tweet in four is called something else.</p>
+
+  <div class="rp-prose">
+    <h3>The binary head</h3>
+    <p>
+      A separate Egyptian-versus-everything-else head, which is the decision an Arabic product usually makes first, reaches
+      <strong>0.903 F1</strong> on the Egyptian side and 92.4% accuracy. The five-class model already gives 0.944 recall on
+      Egypt, so collapsing to a binary decision buys precision, not recall.
+    </p>
+  </div>
+</section>
+
+<section class="section" id="fails">
+  <div class="section-head">
+    <p class="sec-label"><b>03</b><span>/</span>WHERE IT FAILS</p>
+    <h2>The part worth reading</h2>
+    <p class="sec-sub">The errors are not noise. They are geography, class imbalance, text length and a corpus problem the model cannot fix.</p>
+  </div>
+
+  <div class="rp-prose">
+    <h3>The confusions are geographic</h3>
+    <p>Every class's biggest mistake is its neighbour, and the mistake runs in the direction of the bigger class.</p>
+  </div>
+
+  <div class="rp-table-wrap">
+    <table class="rp">
+      <thead><tr><th>True</th><th>Predicted</th><th>Tweets</th><th>Share of the true class</th></tr></thead>
+      <tbody>
+        <tr><td>Sudan</td><td>Egypt</td><td>500</td><td class="hi">17.7%</td></tr>
+        <tr><td>Morocco</td><td>Libya</td><td>262</td><td>11.5%</td></tr>
+        <tr><td>Sudan</td><td>Libya</td><td>291</td><td>10.3%</td></tr>
+        <tr><td>Libya</td><td>Egypt</td><td>597</td><td>8.2%</td></tr>
+        <tr><td>Lebanon</td><td>Egypt</td><td>305</td><td>5.6%</td></tr>
+        <tr><td>Lebanon</td><td>Libya</td><td>280</td><td>5.1%</td></tr>
+        <tr><td>Egypt</td><td>Libya</td><td>369</td><td>3.2%</td></tr>
+        <tr><td>Libya</td><td>Lebanon</td><td>233</td><td>3.2%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="rp-cap">1,609 tweets that are not Egyptian are predicted Egyptian, 9.0% of all non-Egyptian tweets. The model has learned that Egyptian is the most likely answer, and balanced class weights do not fully undo 39% prevalence.</p>
+
+  <div class="rp-prose">
+    <p>
+      Sudan collapses into Egypt and Libya: it shares the Nile-valley core vocabulary with Egyptian and the Maghrebi-influenced
+      western forms with Libya, and it has the lowest recall of any class. Libya is the hinge, confused with Egypt in one
+      direction and Lebanon in the other, which is the model noticing that western Libyan Arabic leans Maghrebi while eastern
+      Libyan Arabic leans Egyptian and Levantine. Morocco's errors land on Libya for the same reason: the markers that separate
+      them are rare in short text.
+    </p>
+
+    <h3>22 of the 30 most confident errors are label noise</h3>
+    <p>
+      The 30 highest-confidence errors were read by hand. In <strong>22</strong> of them the text plainly belongs to the class
+      the model predicted, not the gold label: Egyptian political tweets labelled Libyan or Lebanese, an Amr Diab account
+      labelled Moroccan, Levantine text labelled Egyptian. Another 5 were too short or too MSA-like to call, and about 3 were
+      genuine model errors.
+    </p>
+    <p>
+      This does not estimate the label-noise rate of the corpus, because confident errors are exactly where label noise
+      concentrates. It does mean the ceiling on this task is well below 100%, and that 0.836 macro F1 is not 0.164 worth of
+      model failure.
+    </p>
+
+    <h3>Short text is a different task</h3>
+  </div>
+
+  <div class="rp-table-wrap">
+    <table class="rp">
+      <thead><tr><th>Length</th><th>Tweets</th><th>Accuracy</th><th>Macro F1</th></tr></thead>
+      <tbody>
+        <tr><td>under 40 characters</td><td>9,173</td><td class="dim">0.782</td><td class="dim">0.739</td></tr>
+        <tr><td>40–79</td><td>10,096</td><td>0.869</td><td>0.840</td></tr>
+        <tr><td>80–139</td><td>6,565</td><td>0.922</td><td>0.906</td></tr>
+        <tr><td>140+</td><td>3,415</td><td class="hi">0.970</td><td class="hi">0.955</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="rp-cap">A 21-point macro-F1 spread between short and long tweets. The single most useful thing to know before deploying this: the model needs vocabulary to work with, and a four-word tweet has almost none.</p>
+
+  <div class="rp-prose">
+    <h3>No Gulf, no Iraqi, no MSA class</h3>
+    <p>
+      The corpus has five labels, so Gulf and Iraqi text is forced into one of them. The Gulf <strong>شنو</strong> is read as
+      Libyan at 0.70 confidence, because <strong>شن</strong> is the closest Libyan feature the model knows. Adding a Gulf class
+      is the first thing to do with more data, and it is why the command line prints the runner-up probabilities: on this
+      task the honest signal is the gap between first and second, not the top label.
+    </p>
+
+    <h3>Confidence, and where to stop trusting it</h3>
+    <p>
+      Per-class Platt scaling on the validation margins still left the probabilities flat, because renormalising five
+      one-vs-rest sigmoids pulls every row toward uniform: expected calibration error 0.136 on test. One temperature fitted on
+      the validation probabilities (T = 0.571) drops it to <strong>0.019</strong> without moving a single prediction. 65% of
+      test tweets land in the top confidence bin, where the model is right 97.9% of the time. Between 0.5 and 0.75 confidence
+      it is right about 60% of the time, so that band should be treated as "ask the user", not "trust it".
+    </p>
+  </div>
+</section>
+
+<section class="section" id="limits">
+  <div class="section-head">
+    <p class="sec-label"><b>04</b><span>/</span>LIMITS</p>
+    <h2>What this is not</h2>
+    <p class="sec-sub">Stated plainly, because a reader deciding whether to trust the numbers needs these more than the numbers.</p>
+  </div>
+
+  <div class="rp-prose">
+    <ul>
+      <li><strong>No transformer.</strong> MARBERT or AraBERT fine-tuning is the obvious next step and is worth several points of macro F1. A 163M-parameter model is not trainable on one CPU and 1 GB of RAM, so the classical result is reported on its own merits rather than approximated.</li>
+      <li><strong>No city-level labels.</strong> MADAR is behind a licence form, so the Alexandria-versus-Cairo question cannot be answered with this data. Country-level confusion is the closest available substitute.</li>
+      <li><strong>No user-level split.</strong> The source corpus carries no account identifiers, so tweets from one account can appear in both train and test. That inflates the numbers slightly, and it is the first thing to fix with better metadata.</li>
+      <li><strong>No Arabizi evaluation.</strong> Latin-script Egyptian is in the data but too rare to evaluate separately.</li>
+      <li><strong>Label noise is unquantified.</strong> The audit shows it is there; measuring it needs a second annotator on a sample.</li>
+    </ul>
+
+    <h3>Reproducing it</h3>
+    <div class="rp-code">
+<b>$</b> python data/prepare_data.py                          <span class="rp-cmt"># download, clean, split (~15 s)</span><br />
+<b>$</b> python scripts/run_experiments.py --stage candidates   <span class="rp-cmt"># 7 model runs (~3 min, 1 CPU)</span><br />
+<b>$</b> python scripts/run_experiments.py --stage final        <span class="rp-cmt"># train + calibrate (~35 s)</span><br />
+<b>$</b> python scripts/run_experiments.py --stage report       <span class="rp-cmt"># figures + metrics (~3 s)</span>
+    </div>
+    <p>
+      Everything lands in a results directory: the metrics file every number on this page comes from, the confusion matrix,
+      per-class scores, F1 by length, the calibration plot, the generated error analysis, and all 29,249 test predictions with
+      their confidence.
+    </p>
+
+    <h3>Data and licence</h3>
+    <p>
+      Source corpus: amgadhasan/arabic_tweets_dialects, MIT. Tweets are public posts, and the derived splits keep the same
+      licence. Code is MIT. If you use the MADAR framing this project approximates, cite Bouamor et al., <em>The MADAR Arabic
+      Dialect Corpus and Lexicon</em> (LREC 2018), and Abdul-Mageed et al., <em>NADI 2020: The First Nuanced Arabic Dialect
+      Identification Shared Task</em>.
+    </p>
+    <p>
+      The code itself is private. For access, or for the results files, write to
+      <a href="mailto:ahmedgoucodj@gmail.com" style="color:var(--accent)">ahmedgoucodj@gmail.com</a>.
+    </p>
+  </div>
+
+  <p style="margin-top:44px"><a class="rp-back" href="../../index.html">← Back to the portfolio</a></p>
+</section>
+
+</main>
+
+<footer class="footer">
+  <p class="footer-name">Ahmed Marzouk</p>
+  <nav class="footer-nav">
+    <a href="../../index.html">Portfolio</a>
+    <a href="#method">Method</a>
+    <a href="#results">Results</a>
+    <a href="#limits">Limits</a>
+  </nav>
+  <p class="footer-note">Every number on this page comes from the project's own metrics file and error analysis.</p>
+</footer>
+
+<button class="totop" id="totop" type="button" aria-label="Back to top">↑</button>
+
+<script src="../../app.js"></script>
+</body>
+</html>
