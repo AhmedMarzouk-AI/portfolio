@@ -282,6 +282,7 @@ html.light .hero::before { opacity: 0.55; }
 .bento { display: grid; grid-template-columns: 1.02fr 1fr; gap: 16px; align-items: start; }
 .bento-col { display: flex; flex-direction: column; gap: 16px; }
 .bento-col:first-child { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-content: start; }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-content: start; }
 
 .card-base {
   background: var(--card);
@@ -673,4 +674,12 @@ a.contact-card:hover { border-color: var(--accent); transform: translateY(-2px);
   .about-facts { grid-template-columns: 1fr; }
   .cv-list > div { flex-direction: column; gap: 4px; }
   .cv-list dd { text-align: left; }
+}
+
+/* ── narrow phones ───────────────────────────────────── */
+
+@media (max-width: 700px) {
+  .bento .bento-col.stat-grid { grid-template-columns: 1fr; }
+  .stat-card { padding: 20px; }
+  .stat-wide { grid-column: span 1; }
 }
