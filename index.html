@@ -145,7 +145,7 @@
       <article class="beyond-card">
         <p class="beyond-k">LEARNING IN PUBLIC</p>
         <h4>Certificates in one day</h4>
-        <p>Seven certificates on 31 December 2026: three from Claude Academy, plus OpenAI Academy AI Foundations, LangChain Essentials, HP LIFE Business Communications and Hugging Face Agents. That sits on top of four MaharaTech certificates in 2025. Each one is listed with its issuer in the build log below.</p>
+        <p>Nine certificates: five earned on 31 December 2026, three from Claude Academy plus OpenAI Academy AI Foundations and HP LIFE Business Communications, and four from MaharaTech in 2025. Each one is listed with its issuer, date and credential in the build log below.</p>
       </article>
     </div>
   </div>
@@ -247,10 +247,60 @@
   <div class="section-head">
     <p class="sec-label"><b>03</b><span>/</span>SELECTED WORK</p>
     <h2>Selected work</h2>
-    <p class="sec-sub">Eight builds that show the range: research, serving, hardware, data and product. Every number below is one the repository itself reports.</p>
+    <p class="sec-sub">Ten builds that show the range: research, serving, hardware, data and product. Every number below is one the repository itself reports.</p>
   </div>
 
   <div class="projects">
+
+    <article class="project p-amber">
+      <div class="project-top">
+        <h3 class="project-name">Autonomous Rover</h3>
+        <p class="project-pills"><span>ROBOTICS</span><span>EMBEDDED</span></p>
+      </div>
+      <div class="project-body">
+        <div class="project-copy">
+          <p class="project-desc">
+            A camera-free 4WD rover: an ESP32 master and an Arduino Uno over a serial link, range sensing, a 2D occupancy grid, and a Dynamic A* planner running in a browser UI, with a small ML controller on top, fully offline by design. Built with a teammate for the Robotics course under Dr. Emad El-Sheikh. First place at the Faculty of Artificial Intelligence projects exhibition, 2026, and shown at the Faculty of Engineering exhibition.
+          </p>
+          <ul class="tags"><li>C++</li><li>Python</li><li>ESP32</li><li>Arduino</li><li>Dynamic A*</li></ul>
+          <div class="project-links">
+            <a class="btn btn-solid sm" href="https://github.com/AhmedMarzouk-AI/autonomous-rover-3d-mapping" target="_blank" rel="noopener">Read the repo</a>
+            <span class="project-metric-inline">1st place · FCAI 2026</span>
+          </div>
+        </div>
+        <figure class="photo-panel">
+          <img src="exhibition-2026.jpg" alt="Ahmed Marzouk presenting the autonomous 4WD rover and its project poster to the panel at the Faculty of Engineering exhibition, 2026" loading="lazy" />
+          <figcaption><span>Faculty of Engineering exhibition, 2026</span><span class="pp-metric">1st place · FCAI</span></figcaption>
+        </figure>
+      </div>
+    </article>
+    <article class="project p-teal">
+      <div class="project-top">
+        <h3 class="project-name">Arabic Token Tax</h3>
+        <p class="project-pills"><span>NLP</span><span>TOKENIZERS</span></p>
+      </div>
+      <div class="project-body">
+        <div class="project-copy">
+          <p class="project-desc">
+            The same Arabic text costs 2.68x the tokens of its English translation on GPT-4's tokenizer, and 1.25x on GPT-4o's. Measured over 15 tokenizers, 1,012 professionally translated sentences in nine varieties and 67,311 documents of real Arabic: the tax is the tokenizer, not the dialect, and choosing a tokenizer moves the bill by 3.4x. Dialect costs nothing measurable: Egyptian, Levantine, Maghrebi and Yemeni all land within 10% of Modern Standard Arabic.
+          </p>
+          <ul class="tags"><li>Python</li><li>tiktoken</li><li>SentencePiece</li><li>WordPiece</li><li>BPE</li></ul>
+          <div class="project-links">
+            <a class="btn btn-solid sm" href="https://github.com/AhmedMarzouk-AI/arabic-token-tax" target="_blank" rel="noopener">Read the repo</a>
+            <span class="project-metric-inline">2.68x vs English · 3.4x across tokenizers</span>
+          </div>
+        </div>
+        <div class="readme-panel" aria-hidden="true">
+          <div class="readme-bar"><i></i><i></i><i></i><span>arabic-token-tax / README</span></div>
+          <div class="readme-body">
+            <p class="rl-k">// arabic vs english, same documents</p>
+            <p class="rl-big">2.68<span>x</span></p>
+            <p class="rl-mid">GPT-4 tokenizer · 1.25x on GPT-4o</p>
+            <ul class="rl-list"><li><b>3.54x</b> worst tokenizer measured</li><li><b>15</b> tokenizers, 9 varieties</li><li><b>67,311</b> documents of real Arabic</li></ul>
+          </div>
+        </div>
+      </div>
+    </article>
 
     <article class="project p-green">
       <div class="project-top">
@@ -280,56 +330,6 @@
       </div>
     </article>
 
-    <article class="project p-blue">
-      <div class="project-top">
-        <h3 class="project-name">Arabic NLP Serving</h3>
-        <p class="project-pills"><span>SERVING</span><span>MLOPS</span></p>
-      </div>
-      <div class="project-body">
-        <div class="project-copy">
-          <p class="project-desc">
-            The same Arabic sentiment model, served on one vCPU: an int8 ONNX export, async dynamic batching, Prometheus metrics and a closed-loop load test that finds the saturation point. 44 requests a second at a 22 ms median with one client, peaking near 47. int8 came out 2.6x faster and 1.9x smaller for 5.1 macro-F1, so the README says to keep fp32.
-          </p>
-          <ul class="tags"><li>ONNX Runtime</li><li>FastAPI</li><li>asyncio</li><li>Prometheus</li><li>Python</li></ul>
-          <div class="project-links">
-            <a class="btn btn-solid sm" href="https://github.com/AhmedMarzouk-AI/arabic-nlp-serving" target="_blank" rel="noopener">Read the repo</a>
-            <span class="project-metric-inline">44 req/s · 22 ms median</span>
-          </div>
-        </div>
-        <div class="readme-panel" aria-hidden="true">
-          <div class="readme-bar"><i></i><i></i><i></i><span>arabic-nlp-serving / README</span></div>
-          <div class="readme-body">
-            <p class="rl-k">// closed-loop load test</p>
-            <p class="rl-big">44<span>req/s</span></p>
-            <p class="rl-mid">22 ms median · 1 vCPU</p>
-            <ul class="rl-list"><li><b>2.6x</b> faster in int8, <b>1.9x</b> smaller</li><li><b>-5.1</b> macro-F1, so fp32 stays</li><li><b>~47</b> req/s at saturation</li></ul>
-          </div>
-        </div>
-      </div>
-    </article>
-
-    <article class="project p-amber">
-      <div class="project-top">
-        <h3 class="project-name">Autonomous Rover</h3>
-        <p class="project-pills"><span>ROBOTICS</span><span>EMBEDDED</span></p>
-      </div>
-      <div class="project-body">
-        <div class="project-copy">
-          <p class="project-desc">
-            A camera-free 4WD rover: an ESP32 master and an Arduino Uno over a serial link, range sensing, a 2D occupancy grid, and a Dynamic A* planner running in a browser UI, with a small ML controller on top, fully offline by design. Built with a teammate for the Robotics course under Dr. Emad El-Sheikh. First place at the Faculty of Artificial Intelligence projects exhibition, 2026, and shown at the Faculty of Engineering exhibition.
-          </p>
-          <ul class="tags"><li>C++</li><li>Python</li><li>ESP32</li><li>Arduino</li><li>Dynamic A*</li></ul>
-          <div class="project-links">
-            <a class="btn btn-solid sm" href="https://github.com/AhmedMarzouk-AI/autonomous-rover-3d-mapping" target="_blank" rel="noopener">Read the repo</a>
-            <span class="project-metric-inline">1st place · FCAI 2026</span>
-          </div>
-        </div>
-        <figure class="photo-panel">
-          <img src="exhibition-2026.jpg" alt="Ahmed Marzouk presenting the autonomous 4WD rover and its project poster to the panel at the Faculty of Engineering exhibition, 2026" loading="lazy" />
-          <figcaption><span>Faculty of Engineering exhibition, 2026</span><span class="pp-metric">1st place · FCAI</span></figcaption>
-        </figure>
-    </article>
-
     <article class="project p-violet">
       <div class="project-top">
         <h3 class="project-name">Leakage Audit</h3>
@@ -353,6 +353,61 @@
             <p class="rl-big">58<span>/60</span></p>
             <p class="rl-mid">injected leaks found · 0 false positives</p>
             <ul class="rl-list"><li><b>0/20</b> clean datasets flagged</li><li><b>0.987 → 0.717</b> AUC with leaks</li><li><b>20/20</b> exact duplicate counts</li></ul>
+          </div>
+        </div>
+      </div>
+    </article>
+    <article class="project p-lime">
+      <div class="project-top">
+        <h3 class="project-name">Nile Delta Land Cover</h3>
+        <p class="project-pills"><span>REMOTE SENSING</span><span>GEOSPATIAL</span></p>
+      </div>
+      <div class="project-body">
+        <div class="project-copy">
+          <p class="project-desc">
+            How much farmland turned into buildings around Tanta between 2019 and 2024, from free Sentinel-2 imagery at 20 m: 753 hectares of cropland became built-up across a 20,736-hectare scene, with 93.02% of the area unchanged. A random forest on six bands, seven spectral indices and two texture layers, which is what runs in 1 GB of RAM. Overall accuracy is 0.884 on a spatially held-out block, and mean IoU is 0.230, because two classes work and five do not.
+          </p>
+          <ul class="tags"><li>Python</li><li>scikit-learn</li><li>Sentinel-2</li><li>STAC</li><li>ESA WorldCover</li></ul>
+          <div class="project-links">
+            <a class="btn btn-solid sm" href="https://github.com/AhmedMarzouk-AI/nile-delta-landcover" target="_blank" rel="noopener">Read the repo</a>
+            <span class="project-metric-inline">753 ha built over · 0.884 accuracy</span>
+          </div>
+        </div>
+        <div class="readme-panel" aria-hidden="true">
+          <div class="readme-bar"><i></i><i></i><i></i><span>nile-delta-landcover / README</span></div>
+          <div class="readme-body">
+            <p class="rl-k">// cropland to built-up, 2019 to 2024</p>
+            <p class="rl-big">753<span>ha</span></p>
+            <p class="rl-mid">farmland built over · 20 m grid</p>
+            <ul class="rl-list"><li><b>0.884</b> overall accuracy</li><li><b>0.230</b> mean IoU, stated as is</li><li><b>93.02%</b> of the scene unchanged</li></ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="project p-blue">
+      <div class="project-top">
+        <h3 class="project-name">Arabic NLP Serving</h3>
+        <p class="project-pills"><span>SERVING</span><span>MLOPS</span></p>
+      </div>
+      <div class="project-body">
+        <div class="project-copy">
+          <p class="project-desc">
+            The same Arabic sentiment model, served on one vCPU: an int8 ONNX export, async dynamic batching, Prometheus metrics and a closed-loop load test that finds the saturation point. 44 requests a second at a 22 ms median with one client, peaking near 47. int8 came out 2.6x faster and 1.9x smaller for 5.1 macro-F1, so the README says to keep fp32.
+          </p>
+          <ul class="tags"><li>ONNX Runtime</li><li>FastAPI</li><li>asyncio</li><li>Prometheus</li><li>Python</li></ul>
+          <div class="project-links">
+            <a class="btn btn-solid sm" href="https://github.com/AhmedMarzouk-AI/arabic-nlp-serving" target="_blank" rel="noopener">Read the repo</a>
+            <span class="project-metric-inline">44 req/s · 22 ms median</span>
+          </div>
+        </div>
+        <div class="readme-panel" aria-hidden="true">
+          <div class="readme-bar"><i></i><i></i><i></i><span>arabic-nlp-serving / README</span></div>
+          <div class="readme-body">
+            <p class="rl-k">// closed-loop load test</p>
+            <p class="rl-big">44<span>req/s</span></p>
+            <p class="rl-mid">22 ms median · 1 vCPU</p>
+            <ul class="rl-list"><li><b>2.6x</b> faster in int8, <b>1.9x</b> smaller</li><li><b>-5.1</b> macro-F1, so fp32 stays</li><li><b>~47</b> req/s at saturation</li></ul>
           </div>
         </div>
       </div>
@@ -469,9 +524,8 @@
         </div>
       </div>
     </article>
-
-    <a class="project-more" href="https://github.com/AhmedMarzouk-AI?tab=repositories" target="_blank" rel="noopener">
-      <span>20 more public repositories, from an Arabic tokenizer cost study to a Nile Delta land-cover map</span>
+<a class="project-more" href="https://github.com/AhmedMarzouk-AI?tab=repositories" target="_blank" rel="noopener">
+      <span>18 more public repositories, from a nested Arabic NER study to a classical vision pipeline written from scratch</span>
       <span class="arrow" aria-hidden="true">↗</span>
     </a>
   </div>
@@ -582,7 +636,7 @@
     <div class="log-year" data-year="2026">
       <div class="log-year-head">
         <h3>2026</h3>
-        <span class="log-count">12 entries</span>
+        <span class="log-count">10 entries</span>
         <span class="log-rule"></span>
       </div>
 
@@ -592,24 +646,17 @@
           <p class="log-type">CERTIFICATE</p>
           <p class="log-org">OpenAI Academy</p>
           <h4>AI Foundations</h4>
-          <p>Certificate of completion from OpenAI Academy's foundations course.</p>
-          <p class="log-date">31 Dec 2026</p>
+          <p>The AI Foundations learning path, completed with its assessment. Badge issued through Credential.net.</p>
+          <p class="log-date">31 Dec 2026 · <a class="log-cred" href="https://oaiacademy.credential.net/69276e95-e0a1-492a-914d-fa9110cf30b6" target="_blank" rel="noopener">credential</a></p>
         </article>
 
-        <article class="log-item">
-          <p class="log-type">CERTIFICATE</p>
-          <p class="log-org">Hugging Face</p>
-          <h4>Agents</h4>
-          <p>Certificate of completion from Hugging Face's agents course.</p>
-          <p class="log-date">31 Dec 2026</p>
-        </article>
 
         <article class="log-item">
           <p class="log-type">CERTIFICATE</p>
           <p class="log-org">Anthropic · Claude Academy</p>
-          <h4>AI Fluency: Framework &amp; Foundations</h4>
+          <h4>AI Fluency: Framework and foundations</h4>
           <p>How to work with AI systems deliberately: delegation, description, discernment and diligence, with the failure modes named.</p>
-          <p class="log-date">31 Dec 2026</p>
+          <p class="log-date">31 Dec 2026 · <a class="log-cred" href="https://www.anthropic.com/" target="_blank" rel="noopener">issuer</a></p>
         </article>
 
         <article class="log-item">
@@ -617,31 +664,24 @@
           <p class="log-org">Anthropic · Claude Academy</p>
           <h4>Claude Code 101</h4>
           <p>Agentic coding in the terminal: reading a codebase, planning a change and reviewing what the model actually wrote.</p>
-          <p class="log-date">31 Dec 2026</p>
+          <p class="log-date">31 Dec 2026 · <a class="log-cred" href="https://www.anthropic.com/" target="_blank" rel="noopener">issuer</a></p>
         </article>
 
         <article class="log-item">
           <p class="log-type">CERTIFICATE</p>
           <p class="log-org">Anthropic · Claude Academy</p>
-          <h4>Model Context Protocol: Advanced Topics</h4>
+          <h4>Model Context Protocol: Advanced topics</h4>
           <p>Building and connecting MCP servers: tools, resources and prompts across a real client.</p>
-          <p class="log-date">31 Dec 2026</p>
+          <p class="log-date">31 Dec 2026 · <a class="log-cred" href="https://www.anthropic.com/" target="_blank" rel="noopener">issuer</a></p>
         </article>
 
-        <article class="log-item">
-          <p class="log-type">CERTIFICATE</p>
-          <p class="log-org">LangChain Academy</p>
-          <h4>LangChain Essentials (Python)</h4>
-          <p>Chains, retrievers and agents in Python, built and run rather than described.</p>
-          <p class="log-date">31 Dec 2026</p>
-        </article>
 
         <article class="log-item">
           <p class="log-type">CERTIFICATE</p>
           <p class="log-org">HP LIFE</p>
           <h4>Business Communications</h4>
           <p>Writing and presenting for a business audience, from the HP Foundation's free programme.</p>
-          <p class="log-date">31 Dec 2026</p>
+          <p class="log-date">31 Dec 2026 · <a class="log-cred" href="https://www.life-global.org/" target="_blank" rel="noopener">issuer</a></p>
         </article>
 
         <article class="log-item">
@@ -697,25 +737,25 @@
           <p class="log-type">CERTIFICATE</p>
           <p class="log-org">MaharaTech · Egypt's Ministry of Communications and IT</p>
           <h4>AI for Digital Marketing</h4>
-          <p class="log-date">2025</p>
+          <p class="log-date">3 May 2025 · <a class="log-cred" href="https://maharatech.gov.eg/" target="_blank" rel="noopener">issuer</a></p>
         </article>
         <article class="log-item">
           <p class="log-type">CERTIFICATE</p>
           <p class="log-org">MaharaTech · Egypt's Ministry of Communications and IT</p>
           <h4>JavaFX Essentials</h4>
-          <p class="log-date">2025</p>
+          <p class="log-date">3 May 2025 · <a class="log-cred" href="https://maharatech.gov.eg/" target="_blank" rel="noopener">issuer</a></p>
         </article>
         <article class="log-item">
           <p class="log-type">CERTIFICATE</p>
           <p class="log-org">MaharaTech · Egypt's Ministry of Communications and IT</p>
           <h4>Freelancing Basics</h4>
-          <p class="log-date">2025</p>
+          <p class="log-date">1 May 2025 · <a class="log-cred" href="https://maharatech.gov.eg/" target="_blank" rel="noopener">issuer</a></p>
         </article>
         <article class="log-item">
           <p class="log-type">CERTIFICATE</p>
           <p class="log-org">MaharaTech · Egypt's Ministry of Communications and IT</p>
           <h4>Getting Started as a Freelancer / Upwork</h4>
-          <p class="log-date">2025</p>
+          <p class="log-date">9 Mar 2025 · <a class="log-cred" href="https://maharatech.gov.eg/" target="_blank" rel="noopener">issuer</a></p>
         </article>
       </div>
     </div>
@@ -738,7 +778,7 @@
         <span class="cc-k">GITHUB</span>
         <span class="cc-v">AhmedMarzouk-AI</span>
       </a>
-      <a class="contact-card" href="https://linkedin.com/in/ahmed-marzouk-5ab797406" target="_blank" rel="noopener">
+      <a class="contact-card" href="https://linkedin.com/in/ahmedmarzouk-ai" target="_blank" rel="noopener">
         <span class="cc-k">LINKEDIN</span>
         <span class="cc-v">in/ahmed-marzouk</span>
       </a>
